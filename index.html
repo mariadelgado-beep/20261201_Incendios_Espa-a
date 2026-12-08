@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superficie quemada en España, 2020–2026</title>
+  <meta name="description" content="Dashboard interactivo de superficie quemada mensual en España por comunidad autónoma y provincia (MODIS MCD64A1, 500 m).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="head">
+    <h1>Superficie quemada en España, <span class="nw">2020–2026</span></h1>
+    <p class="note">Superficie quemada mensual detectada por MODIS (MCD64A1, 500 m). Los datos disponibles llegan hasta septiembre de 2026.</p>
+  </header>
+
+  <section class="toolbar" aria-label="Filtros del mapa">
+    <div class="field">
+      <span class="lbl" id="lblNivel">Nivel territorial</span>
+      <div class="seg" role="group" aria-labelledby="lblNivel">
+        <button type="button" id="lvlCa" aria-pressed="true">Comunidades</button>
+        <button type="button" id="lvlProv" aria-pressed="false">Provincias</button>
+      </div>
+    </div>
+
+    <div class="field" id="fieldFocus" hidden>
+      <label for="caSelect">Comunidad</label>
+      <select id="caSelect"></select>
+    </div>
+
+    <div class="field">
+      <label for="yearSel">Año</label>
+      <select id="yearSel"></select>
+    </div>
+
+    <div class="field">
+      <label for="monthSel">Mes</label>
+      <div class="stepper">
+        <button type="button" id="prevBtn" aria-label="Mes anterior">‹</button>
+        <select id="monthSel"></select>
+        <button type="button" id="nextBtn" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+
+    <div class="field grow">
+      <label for="slider">Línea de tiempo</label>
+      <input type="range" id="slider" min="0" max="0" value="0" step="1">
+    </div>
+
+    <div class="field">
+      <span class="lbl" id="lblBase">Mapa base</span>
+      <div class="seg" role="group" aria-labelledby="lblBase">
+        <button type="button" id="baseSat" aria-pressed="true">Satélite</button>
+        <button type="button" id="baseTer" aria-pressed="false">Terreno</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main">
+    <section class="mapwrap" aria-label="Mapa">
+      <div id="map" role="application" aria-label="Mapa interactivo de superficie quemada"></div>
+
+      <div class="map-badge" aria-live="polite">
+        <div class="mb-month" id="mbMonth"></div>
+        <div class="mb-sub" id="mbSub"></div>
+      </div>
+
+      <div class="quicknav" role="group" aria-label="Ir a una zona">
+        <button type="button" data-zone="es">España</button>
+        <button type="button" data-zone="bal">Baleares</button>
+        <button type="button" data-zone="can">Canarias</button>
+      </div>
+
+      <div class="legend" id="legend" aria-label="Leyenda"></div>
+
+      <div class="overlay" id="loading">Cargando datos…</div>
+      <div class="overlay error" id="errorBox" hidden></div>
+    </section>
+
+    <aside class="panel" aria-label="Detalle de la unidad seleccionada">
+      <nav class="crumbs" id="crumbs" aria-label="Ruta de navegación"></nav>
+
+      <div class="card" id="unitCard"></div>
+
+      <section class="block">
+        <h2>Evolución mensual</h2>
+        <div class="chartbox"><canvas id="chart" role="img" aria-label="Evolución mensual de la superficie quemada"></canvas></div>
+        <p class="hint">Hectáreas quemadas por mes. Haz clic en la gráfica para cambiar de mes.</p>
+        <details class="tbl">
+          <summary>Ver tabla de datos</summary>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Mes</th><th>Quemada</th><th>Porcentaje</th></tr></thead>
+              <tbody id="tblBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="block">
+        <h2 id="rankTitle">Mayor superficie quemada</h2>
+        <ol class="rank" id="rank"></ol>
+      </section>
+
+      <details class="quality" id="quality">
+        <summary id="qualitySummary">Calidad de la unión de datos</summary>
+        <div id="qualityBody"></div>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
